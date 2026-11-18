@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="robots" content="noindex, nofollow">
+<title>Cengaver Rover | Ekip Paneli</title>
+<link rel="icon" type="image/png" href="../resimler/images.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Rubik+Dirt&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{--orange:#DF5A00;--orange-hover:#B54800;--bg:#050505;--card:rgba(255,255,255,.04);--line:rgba(223,90,0,.25);--text:#ddd;--muted:#888;--danger:#e5484d;--ok:#30a46c;--warn:#f5a524}
+  *,*::before,*::after{box-sizing:border-box}
+  *{margin:0;padding:0;font-family:'Inter',sans-serif;text-decoration:none}
+  body{background:var(--bg);color:var(--text);min-height:100vh}
+  .hidden{display:none!important}
+  .brand{font-family:'Rubik Dirt',cursive;color:var(--orange);letter-spacing:4px;font-weight:400}
+
+  /* ortak */
+  label{display:block;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  input,select,textarea{width:100%;background:#0d0d0d;border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:11px 13px;font-size:14px;outline:none;transition:border-color .2s}
+  input:focus,select:focus,textarea:focus{border-color:var(--orange)}
+  textarea{min-height:90px;resize:vertical}
+  input[type=checkbox]{width:auto;accent-color:var(--orange);transform:scale(1.2);margin-right:8px;vertical-align:middle}
+  .field{margin-bottom:15px;text-align:left}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .btn{background:var(--orange);color:#fff;border:0;border-radius:8px;padding:11px 18px;font-weight:600;font-size:14px;cursor:pointer;transition:background .2s;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+  .btn:hover{background:var(--orange-hover)}
+  .btn.full{width:100%}
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.18);color:#ddd}
+  .btn.ghost:hover{border-color:var(--orange);color:var(--orange)}
+  .btn.danger{background:transparent;border:1px solid rgba(229,72,77,.5);color:var(--danger)}
+  .btn.danger:hover{background:var(--danger);color:#fff}
+  .btn.sm{padding:7px 12px;font-size:13px}
+  .msg{margin-top:12px;font-size:14px;min-height:18px}
+  .msg.err{color:var(--danger)}.msg.ok{color:var(--ok)}
+  .chk{display:flex;align-items:center;font-size:14px;color:#ddd;text-transform:none;letter-spacing:0;font-weight:400;cursor:pointer}
+
+  /* giriş */
+  #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 0%,rgba(223,90,0,.15),transparent 60%)}
+  .login-card{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:40px 32px;box-shadow:0 10px 30px rgba(0,0,0,.6);text-align:center}
+  .login-card .brand{font-size:48px}
+  .login-card .sub{color:#fff;font-weight:600;letter-spacing:2px;font-size:13px;margin:6px 0 28px}
+  .back{display:inline-block;margin-top:22px;color:var(--muted);font-size:13px}.back:hover{color:var(--orange)}
+
+  /* iskelet */
+  #app{display:flex;min-height:100vh}
+  aside{width:250px;background:#0a0a0a;border-right:1px solid var(--line);padding:24px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;flex-shrink:0}
+  aside .brand{font-size:30px;text-align:center}
+  aside .tag{text-align:center;color:#fff;font-size:11px;font-weight:600;letter-spacing:2px;margin:4px 0 26px}
+  nav{display:flex;flex-direction:column;gap:6px;flex:1}
+  nav button{background:none;border:0;color:#ccc;text-align:left;padding:13px 14px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:12px;transition:background .2s}
+  nav button i{width:20px;text-align:center}
+  nav button:hover{background:rgba(223,90,0,.12)}
+  nav button.active{background:var(--orange);color:#fff}
+  .userbox{border-top:1px solid rgba(255,255,255,.08);padding-top:16px;font-size:13px}
+  .userbox .nm{color:#fff;font-weight:600}
+  .userbox .rl{color:var(--orange);font-size:12px;margin:2px 0 10px}
+  .content{flex:1;padding:34px;min-width:0}
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;gap:12px;flex-wrap:wrap}
+  .topbar h1{color:#fff;font-size:26px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+  .menu-toggle{display:none;background:var(--orange);border:0;color:#fff;border-radius:8px;padding:10px 13px;font-size:18px;cursor:pointer}
+  .filters{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+  .filters select{width:auto;min-width:190px}
+
+  /* istatistik */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:24px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .stat .num{font-size:32px;font-weight:800;color:#fff}
+  .stat .lbl{color:var(--muted);font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:600}
+  .stat.late .num{color:var(--danger)}
+
+  /* kanban */
+  .board{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:16px;overflow-x:auto;padding-bottom:10px}
+  .col{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:12px;min-height:200px}
+  .col-h{display:flex;justify-content:space-between;color:#fff;font-weight:800;font-size:13px;letter-spacing:1px;text-transform:uppercase;padding:6px 6px 12px;border-bottom:2px solid var(--line);margin-bottom:12px}
+  .col-h span{background:var(--orange);border-radius:999px;padding:1px 9px;font-size:12px}
+  .col-empty{color:#555;text-align:center;padding:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:10px;padding:14px;margin-bottom:12px;cursor:pointer;transition:transform .2s,box-shadow .2s}
+  .card:hover{transform:translateY(-3px);box-shadow:0 0 20px rgba(223,90,0,.25)}
+  .card.p-yuksek{border-left-color:var(--danger)}.card.p-dusuk{border-left-color:#666}
+  .card h4{color:#fff;font-size:15px;margin-bottom:8px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);align-items:center}
+  .tag-s{background:rgba(255,255,255,.08);border-radius:999px;padding:2px 9px}
+  .due.late{color:var(--danger);font-weight:600}
+
+  /* tablo */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:24px}
+  .panel h3{color:#fff;font-size:15px;letter-spacing:1px;text-transform:uppercase;padding:16px 18px;border-bottom:1px solid var(--line)}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:560px}
+  th{text-align:left;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--orange);padding:13px 16px;border-bottom:2px solid var(--line)}
+  td{padding:13px 16px;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}
+  .actions{display:flex;gap:8px;justify-content:flex-end}
+  .empty{padding:40px;text-align:center;color:var(--muted)}
+  .bar{height:6px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden;min-width:90px}
+  .bar i{display:block;height:100%;background:var(--orange)}
+
+  /* mail */
+  .mail-grid{display:grid;grid-template-columns:320px 1fr;gap:20px}
+  .reclist{max-height:360px;overflow-y:auto;background:#0d0d0d;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px}
+  .reclist .chk{padding:8px 6px;border-radius:6px}.reclist .chk:hover{background:rgba(223,90,0,.1)}
+
+  /* modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+  .modal{background:#0d0d0d;border:1px solid var(--line);border-radius:14px;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;padding:28px}
+  .modal h2{color:#fff;font-size:19px;letter-spacing:1px;margin-bottom:6px}
+  .modal .desc{color:#ccc;line-height:1.7;margin:12px 0 18px;white-space:pre-wrap}
+  .modal .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+  .thread{margin:18px 0;border-top:1px solid var(--line);padding-top:14px}
+  .thread h5{color:var(--orange);font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px}
+  .fb{background:rgba(255,255,255,.04);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+  .fb .who{font-size:12px;color:var(--muted);margin-bottom:5px}.fb .who b{color:#fff}
+  .fb .stars{color:var(--warn);letter-spacing:2px}
+  .fb p{white-space:pre-wrap;line-height:1.55;font-size:14px}
+  #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a1a;border:1px solid var(--orange);color:#fff;padding:12px 20px;border-radius:10px;z-index:300;font-size:14px}
+
+  @media(max-width:900px){
+    aside{position:fixed;left:-270px;z-index:50;transition:left .3s;width:260px}
+    aside.open{left:0}
+    .menu-toggle{display:inline-block}
+    .content{padding:18px 14px}
+    .topbar h1{font-size:20px}
+    .mail-grid{grid-template-columns:1fr}
+    .grid2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<section id="login" class="hidden">
+  <form class="login-card" id="loginForm">
+    <div class="brand">CENGAVER</div>
+    <div class="sub">EKİP PANELİ</div>
+    <div class="field"><label for="email">E-posta</label><input id="email" type="email" required autocomplete="username"></div>
+    <div class="field"><label for="pass">Şifre</label><input id="pass" type="password" required autocomplete="current-password"></div>
+    <button class="btn full" type="submit"><i class="fa-solid fa-right-to-bracket"></i> Giriş Yap</button>
+    <div class="msg" id="loginMsg"></div>
+    <a class="back" href="../index.html"><i class="fa-solid fa-arrow-left"></i> Siteye dön</a>
+  </form>
+</section>
+
+<div id="app" class="hidden">
+  <aside id="side">
+    <div class="brand">CENGAVER</div>
+    <div class="tag">IZTECH ROVER TEAM</div>
+    <nav id="nav"></nav>
+    <div class="userbox">
+      <div class="nm" id="uName"></div>
+      <div class="rl" id="uRole"></div>
+      <button class="btn ghost sm full" id="logout"><i class="fa-solid fa-right-from-bracket"></i> Çıkış</button>
+    </div>
+  </aside>
+  <div class="content">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="menu-toggle" id="menuToggle"><i class="fa-solid fa-bars"></i></button>
+        <h1 id="title"></h1>
+      </div>
+      <button class="btn hidden" id="addBtn"><i class="fa-solid fa-plus"></i> Yeni Görev</button>
+    </div>
+    <div id="view"></div>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toast" class="hidden"></div>
+
+<script>
+/* ====== AYARLAR: Supabase > Project Settings > API ====== */
+const SUPABASE_URL = "https://nexqyifxwatocwjcvdje.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_zubx4qegwgeN0IJojZz-Og_JINBYD9-";  // sadece anon/publishable key, service_role ASLA
+/* ======================================================== */
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const TEAMS  = ['Yazılım','Elektronik','Mekanik','Bilim','Sponsorluk','Sosyal Medya'];
+const STATUS = {yapilacak:'Yapılacak', devam:'Devam Ediyor', inceleme:'İncelemede', tamamlandi:'Tamamlandı'};
+const PRIO   = {dusuk:'Düşük', orta:'Orta', yuksek:'Yüksek'};
+const ROLE   = {uye:'Üye', lider:'Ekip Lideri', admin:'Yönetici'};
+
+let me = null, people = [], tasks = [], current = 'pano', mailPreset = [];
+const isLead = () => me && ['lider','admin'].includes(me.rol);
+const pname  = id => people.find(p => p.id === id)?.ad_soyad || (id ? 'Yönetici' : '—');
+const today  = () => new Date().toISOString().slice(0,10);
+const fmtD   = d => d ? new Date(d + 'T00:00').toLocaleDateString('tr-TR') : 'Süresiz';
+const fmtDT  = d => new Date(d).toLocaleString('tr-TR', {dateStyle:'short', timeStyle:'short'});
+const isLate = t => t.son_tarih && t.son_tarih < today() && t.durum !== 'tamamlandi';
+
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.remove('hidden'); clearTimeout(toast.h); toast.h=setTimeout(()=>el.classList.add('hidden'),3200); }
+function openModal(html){ $('#modalRoot').innerHTML = `<div class="modal-bg"><div class="modal">${html}</div></div>`; }
+function closeModal(){ $('#modalRoot').innerHTML = ''; }
+
+/* ---------- OTURUM ---------- */
+async function boot(){
+  const { data:{ session } } = await sb.auth.getSession();
+  session ? start(session) : showLogin();
+  sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_OUT') showLogin(); });
+}
+function showLogin(){ $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); }
+
+async function start(session){
+  const { data, error } = await sb.from('profiles').select('*').eq('id', session.user.id).single();
+  if (error || !data) { await sb.auth.signOut(); showLogin(); $('#loginMsg').className='msg err'; $('#loginMsg').textContent='Profilin bulunamadı. Yöneticiyle iletişime geç.'; return; }
+  me = data;
+  const { data: ppl } = await sb.from('profiles').select('*').order('ad_soyad');
+  people = ppl || [];
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+  $('#uName').textContent = me.ad_soyad || me.email;
+  $('#uRole').textContent = ROLE[me.rol] + (me.ekip ? ' · ' + me.ekip : '');
+  buildNav(); go('pano');
+}
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const m = $('#loginMsg'); m.className='msg'; m.textContent='Giriş yapılıyor...';
+  const { data, error } = await sb.auth.signInWithPassword({ email:$('#email').value.trim(), password:$('#pass').value });
+ if (error) { m.className='msg err'; m.textContent = 'Hata: ' + error.message; console.error(error); return; }
+  m.textContent=''; start(data.session);
+});
+$('#logout').addEventListener('click', () => sb.auth.signOut());
+
+/* ---------- NAV ---------- */
+function buildNav(){
+  const items = [['pano', 'fa-table-columns', isLead() ? 'Görev Panosu' : 'Görevlerim']];
+  if (isLead()) items.push(['uyeler','fa-users','Ekip Üyeleri'], ['mail','fa-envelope','Mail Gönder']);
+  $('#nav').innerHTML = items.map(([k,i,l]) => `<button data-view="${k}"><i class="fa-solid ${i}"></i>${l}</button>`).join('');
+}
+$('#nav').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; go(b.dataset.view); $('#side').classList.remove('open'); });
+$('#menuToggle').addEventListener('click', () => $('#side').classList.toggle('open'));
+$('#addBtn').addEventListener('click', () => openTaskForm());
+
+function go(view){
+  current = view;
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  $('#addBtn').classList.toggle('hidden', !(view === 'pano' && isLead()));
+  ({pano:renderPano, uyeler:renderMembers, mail:renderMail})[view]();
+  $('#title').textContent = {pano: isLead() ? 'Görev Panosu' : 'Görevlerim', uyeler:'Ekip Üyeleri', mail:'Mail Gönder'}[view];
+}
+
+async function loadTasks(){
+  const { data, error } = await sb.from('gorevler').select('*').order('son_tarih', {ascending:true, nullsFirst:false});
+  if (error) { toast('Görevler yüklenemedi: ' + error.message); return []; }
+  tasks = data; return data;
+}
+
+/* ---------- PANO ---------- */
+async function renderPano(){
+  $('#view').innerHTML = '<div class="empty">Yükleniyor...</div>';
+  await loadTasks();
+  const lead = isLead();
+  const filters = lead ? `<div class="filters">
+      ${me.rol==='admin' ? `<select id="fTeam"><option value="">Tüm ekipler</option>${TEAMS.map(t=>`<option>${t}</option>`).join('')}</select>` : ''}
+      <select id="fPerson"><option value="">Tüm üyeler</option>${people.map(p=>`<option value="${p.id}">${esc(p.ad_soyad)}</option>`).join('')}</select>
+    </div>` : '';
+  $('#view').innerHTML = `<div class="stats" id="stats"></div>${filters}<div class="board" id="board"></div>`;
+  $('#fTeam')?.addEventListener('change', drawBoard);
+  $('#fPerson')?.addEventListener('change', drawBoard);
+  drawBoard();
+}
+function filtered(){
+  let l = tasks; const ft=$('#fTeam')?.value, fp=$('#fPerson')?.value;
+  if (ft) l = l.filter(t => t.ekip === ft);
+  if (fp) l = l.filter(t => t.atanan === fp);
+  return l;
+}
+function drawBoard(){
+  const list = filtered();
+  const open = list.filter(t => t.durum !== 'tamamlandi').length;
+  $('#stats').innerHTML = [
+    ['Toplam', list.length, ''], ['Açık', open, ''],
+    ['İncelemede', list.filter(t=>t.durum==='inceleme').length, ''],
+    ['Tamamlanan', list.filter(t=>t.durum==='tamamlandi').length, ''],
+    ['Geciken', list.filter(isLate).length, 'late']
+  ].map(([l,n,c]) => `<div class="stat ${c}"><div class="num">${n}</div><div class="lbl">${l}</div></div>`).join('');
+
+  $('#board').innerHTML = Object.entries(STATUS).map(([k,l]) => {
+    const col = list.filter(t => t.durum === k);
+    return `<div class="col"><div class="col-h">${l}<span>${col.length}</span></div>${col.map(card).join('') || '<div class="col-empty">—</div>'}</div>`;
+  }).join('');
+}
+function card(t){
+  return `<div class="card p-${t.oncelik}" data-task="${t.id}">
+    <h4>${esc(t.baslik)}</h4>
+    <div class="meta">
+      <span><i class="fa-solid fa-user"></i> ${esc(pname(t.atanan))}</span>
+      <span class="due ${isLate(t)?'late':''}"><i class="fa-regular fa-calendar"></i> ${fmtD(t.son_tarih)}</span>
+      <span class="tag-s">${esc(t.ekip)}</span>
+    </div></div>`;
+}
+$('#view').addEventListener('click', e => {
+  const c = e.target.closest('[data-task]'); if (c) openTask(Number(c.dataset.task));
+  const g = e.target.closest('[data-give]'); if (g) openTaskForm(null, g.dataset.give);
+  const m = e.target.closest('[data-mailto]'); if (m) { mailPreset = [m.dataset.mailto]; go('mail'); }
+});
+
+/* ---------- GÖREV DETAYI + GERİ BİLDİRİM ---------- */
+async function openTask(id){
+  const t = tasks.find(x => x.id === id); if (!t) return;
+  const statusOpts = Object.entries(STATUS)
+    .filter(([k]) => isLead() || k !== 'tamamlandi')
+    .map(([k,l]) => `<option value="${k}" ${k===t.durum?'selected':''}>${l}</option>`).join('');
+  openModal(`
+    <h2>${esc(t.baslik)}</h2>
+    <div class="meta"><span class="tag-s">${esc(t.ekip)}</span><span class="tag-s">Öncelik: ${PRIO[t.oncelik]}</span>
+      <span><i class="fa-solid fa-user"></i> ${esc(pname(t.atanan))}</span>
+      <span class="due ${isLate(t)?'late':''}"><i class="fa-regular fa-calendar"></i> ${fmtD(t.son_tarih)}</span></div>
+    <div class="desc">${esc(t.aciklama) || '<span style="color:#666">Açıklama yok.</span>'}</div>
+    <div class="field"><label>Durum</label><select id="stSel">${statusOpts}</select>
+      ${!isLead() ? '<div style="font-size:12px;color:var(--muted);margin-top:6px">Bitirdiğinde "İncelemede" seç; ekip liderin onaylayınca tamamlanır.</div>' : ''}</div>
+    <div class="thread"><h5>Geri Bildirimler</h5><div id="fbList"><div class="empty">Yükleniyor...</div></div></div>
+    <div class="field"><label>${isLead() ? 'Geri bildirim yaz' : 'Mesaj / yanıt yaz'}</label><textarea id="fbText"></textarea></div>
+    ${isLead() ? `<div class="grid2">
+      <div class="field"><label>Puan (isteğe bağlı)</label><select id="fbPuan"><option value="">Puanlama yok</option>${[5,4,3,2,1].map(n=>`<option value="${n}">${'★'.repeat(n)}${'☆'.repeat(5-n)}</option>`).join('')}</select></div>
+      <div class="field"><label>&nbsp;</label><label class="chk"><input type="checkbox" id="fbMail" ${t.atanan && t.atanan!==me.id?'checked':''}>Mail ile de bildir</label></div></div>` : ''}
+    <div class="msg" id="mMsg"></div>
+    <div class="row">
+      ${isLead() ? '<button class="btn danger sm" id="tDel"><i class="fa-solid fa-trash"></i> Sil</button><button class="btn ghost sm" id="tEdit"><i class="fa-solid fa-pen"></i> Düzenle</button>' : ''}
+      <button class="btn ghost" id="mClose">Kapat</button>
+      <button class="btn" id="fbSend"><i class="fa-solid fa-paper-plane"></i> Gönder</button>
+    </div>`);
+  $('#mClose').onclick = closeModal;
+  loadFeedback(t.id);
+
+  $('#stSel').onchange = async e => {
+    const { error } = await sb.rpc('gorev_durum_guncelle', { p_id:t.id, p_durum:e.target.value });
+    if (error) { toast(error.message); e.target.value = t.durum; return; }
+    t.durum = e.target.value; toast('Durum güncellendi');
+    if (current === 'pano') drawBoard();
+    if (isLead() && t.durum === 'tamamlandi' && t.atanan && t.atanan !== me.id && confirm('Görev tamamlandı olarak işaretlendi. Üyeye tebrik maili gönderilsin mi?'))
+      sendMail([t.atanan], 'Görevin onaylandı: ' + t.baslik, `"${t.baslik}" görevin tamamlandı olarak onaylandı. Emeğin için teşekkürler!`);
+  };
+  $('#fbSend').onclick = async () => {
+    const metin = $('#fbText').value.trim(); if (!metin) return;
+    const puan = $('#fbPuan')?.value ? Number($('#fbPuan').value) : null;
+    const { error } = await sb.from('geri_bildirimler').insert({ gorev_id:t.id, yazan:me.id, metin, puan });
+    if (error) { $('#mMsg').className='msg err'; $('#mMsg').textContent = error.message; return; }
+    if ($('#fbMail')?.checked && t.atanan && t.atanan !== me.id)
+      sendMail([t.atanan], 'Görevin için geri bildirim: ' + t.baslik, (puan ? `Puan: ${puan}/5\n\n` : '') + metin);
+    $('#fbText').value=''; $('#mMsg').textContent=''; loadFeedback(t.id);
+  };
+  if (isLead()) {
+    $('#tDel').onclick = async () => {
+      if (!confirm('Görev ve tüm geri bildirimleri silinsin mi?')) return;
+      const { error } = await sb.from('gorevler').delete().eq('id', t.id);
+      if (error) { toast(error.message); return; }
+      closeModal(); go('pano');
+    };
+    $('#tEdit').onclick = () => openTaskForm(t);
+  }
+}
+async function loadFeedback(id){
+  const { data, error } = await sb.from('geri_bildirimler').select('*').eq('gorev_id', id).order('created_at');
+  const box = $('#fbList'); if (!box) return;
+  if (error) { box.innerHTML = `<div class="empty">${esc(error.message)}</div>`; return; }
+  box.innerHTML = data.length ? data.map(f => {
+    const p = people.find(x => x.id === f.yazan);
+    return `<div class="fb"><div class="who"><b>${esc(p?.ad_soyad || 'Yönetici')}</b> · ${p ? ROLE[p.rol] : ''} · ${fmtDT(f.created_at)}</div>
+      ${f.puan ? `<div class="stars">${'★'.repeat(f.puan)}${'☆'.repeat(5-f.puan)}</div>` : ''}<p>${esc(f.metin)}</p></div>`;
+  }).join('') : '<div style="color:#666;font-size:14px">Henüz geri bildirim yok.</div>';
+}
+
+/* ---------- GÖREV FORMU ---------- */
+function openTaskForm(t, presetPerson){
+  const edit = !!t;
+  const team = edit ? t.ekip : (me.ekip || TEAMS[0]);
+  openModal(`<h2>${edit ? 'Görevi Düzenle' : 'Yeni Görev'}</h2><br>
+    <div class="field"><label>Başlık</label><input id="fTitle" value="${esc(t?.baslik)}" required></div>
+    <div class="field"><label>Açıklama</label><textarea id="fDesc">${esc(t?.aciklama)}</textarea></div>
+    <div class="grid2">
+      <div class="field"><label>Ekip</label><select id="fTeamSel" ${me.rol!=='admin'?'disabled':''}>${TEAMS.map(x=>`<option ${x===team?'selected':''}>${x}</option>`).join('')}</select></div>
+      <div class="field"><label>Atanan kişi</label><select id="fAssign"></select></div>
+      <div class="field"><label>Öncelik</label><select id="fPrio">${Object.entries(PRIO).map(([k,l])=>`<option value="${k}" ${k===(t?.oncelik||'orta')?'selected':''}>${l}</option>`).join('')}</select></div>
+      <div class="field"><label>Son tarih</label><input type="date" id="fDue" value="${t?.son_tarih||''}"></div>
+    </div>
+    <div class="field"><label class="chk"><input type="checkbox" id="fNotify" ${edit?'':'checked'}>Atanan kişiye mail gönder</label></div>
+    <div class="msg" id="mMsg"></div>
+    <div class="row"><button class="btn ghost" id="mClose">Vazgeç</button><button class="btn" id="fSave"><i class="fa-solid fa-floppy-disk"></i> Kaydet</button></div>`);
+  $('#mClose').onclick = closeModal;
+
+  const fillAssign = () => {
+    const tm = $('#fTeamSel').value;
+    const list = people.filter(p => p.ekip === tm || (p.id === me.id));
+    $('#fAssign').innerHTML = list.map(p => `<option value="${p.id}">${esc(p.ad_soyad)}${p.rol!=='uye'?' ('+ROLE[p.rol]+')':''}</option>`).join('');
+    const want = t?.atanan || presetPerson; if (want) $('#fAssign').value = want;
+  };
+  $('#fTeamSel').onchange = fillAssign; fillAssign();
+
+  $('#fSave').onclick = async () => {
+    const baslik = $('#fTitle').value.trim();
+    if (!baslik) { $('#mMsg').className='msg err'; $('#mMsg').textContent='Başlık gerekli.'; return; }
+    const payload = { baslik, aciklama:$('#fDesc').value.trim() || null, ekip:$('#fTeamSel').value,
+      atanan:$('#fAssign').value || null, oncelik:$('#fPrio').value, son_tarih:$('#fDue').value || null };
+    let res;
+    if (edit) res = await sb.from('gorevler').update(payload).eq('id', t.id).select().single();
+    else res = await sb.from('gorevler').insert({ ...payload, olusturan: me.id }).select().single();
+    if (res.error) { $('#mMsg').className='msg err'; $('#mMsg').textContent = res.error.message; return; }
+    if ($('#fNotify').checked && payload.atanan && payload.atanan !== me.id)
+      sendMail([payload.atanan], (edit ? 'Görevin güncellendi: ' : 'Yeni görev: ') + baslik,
+        `${payload.aciklama || ''}\n\nÖncelik: ${PRIO[payload.oncelik]}\nSon tarih: ${fmtD(payload.son_tarih)}\n\nDetaylar için ekip paneline giriş yapabilirsin.`);
+    closeModal(); go('pano');
+  };
+}
+
+/* ---------- ÜYELER ---------- */
+async function renderMembers(){
+  $('#view').innerHTML = '<div class="empty">Yükleniyor...</div>';
+  await loadTasks();
+  const list = people.filter(p => p.id !== me.id || me.rol === 'admin');
+  const rows = list.map(p => {
+    const mine = tasks.filter(t => t.atanan === p.id);
+    const done = mine.filter(t => t.durum === 'tamamlandi').length;
+    const late = mine.filter(isLate).length;
+    const pct = mine.length ? Math.round(done / mine.length * 100) : 0;
+    return `<tr><td><b style="color:#fff">${esc(p.ad_soyad)}</b><div style="font-size:12px;color:var(--muted)">${esc(p.email)}</div></td>
+      <td>${esc(p.ekip || '—')}<div style="font-size:12px;color:var(--orange)">${ROLE[p.rol]}</div></td>
+      <td><div class="bar"><i style="width:${pct}%"></i></div><div style="font-size:12px;color:var(--muted);margin-top:4px">${done}/${mine.length} tamamlandı${late ? ` · <span style="color:var(--danger)">${late} geciken</span>` : ''}</div></td>
+      <td><div class="actions"><button class="btn sm" data-give="${p.id}"><i class="fa-solid fa-plus"></i> Görev ver</button>
+        <button class="btn ghost sm" data-mailto="${p.id}"><i class="fa-solid fa-envelope"></i></button></div></td></tr>`;
+  }).join('');
+  $('#view').innerHTML = `<div class="panel"><div class="table-wrap"><table><thead><tr><th>Üye</th><th>Ekip</th><th>İlerleme</th><th></th></tr></thead><tbody>${rows || ''}</tbody></table>${list.length ? '' : '<div class="empty">Ekibinde henüz üye yok.</div>'}</div></div>`;
+}
+
+/* ---------- MAİL ---------- */
+async function sendMail(ids, konu, mesaj){
+  const { data, error } = await sb.functions.invoke('send-mail', { body:{ alici_idler:ids, konu, mesaj } });
+  if (error) {
+    let m = error.message; try { m = (await error.context.json()).error || m; } catch(_) {}
+    toast('Mail gönderilemedi: ' + m); return false;
+  }
+  toast(`Mail gönderildi (${data.gonderilen} kişi)`); return true;
+}
+async function renderMail(){
+  const list = people.filter(p => p.id !== me.id && p.email);
+  $('#view').innerHTML = `<div class="mail-grid">
+    <div><label>Alıcılar</label>
+      <label class="chk" style="margin-bottom:8px"><input type="checkbox" id="rAll">Tümünü seç</label>
+      <div class="reclist">${list.map(p => `<label class="chk"><input type="checkbox" class="rc" value="${p.id}" ${mailPreset.includes(p.id)?'checked':''}>${esc(p.ad_soyad)}${me.rol==='admin'&&p.ekip?` <span style="color:var(--muted);margin-left:6px">· ${esc(p.ekip)}</span>`:''}</label>`).join('') || '<div class="empty">Alıcı yok</div>'}</div></div>
+    <div>
+      <div class="field"><label>Konu</label><input id="mSubj" maxlength="150"></div>
+      <div class="field"><label>Mesaj</label><textarea id="mBody" style="min-height:220px"></textarea></div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Üyeler yanıt verirse cevap doğrudan senin e-posta adresine gelir.</div>
+      <button class="btn" id="mSend"><i class="fa-solid fa-paper-plane"></i> Gönder</button>
+      <div class="msg" id="mailMsg"></div></div></div>
+    <div class="panel" style="margin-top:24px"><h3>Son gönderilenler</h3><div id="mailLog"><div class="empty">Yükleniyor...</div></div></div>`;
+  mailPreset = [];
+  $('#rAll').onchange = e => document.querySelectorAll('.rc').forEach(c => c.checked = e.target.checked);
+  $('#mSend').onclick = async () => {
+    const ids = [...document.querySelectorAll('.rc:checked')].map(c => c.value);
+    const konu = $('#mSubj').value.trim(), mesaj = $('#mBody').value.trim(), msg = $('#mailMsg');
+    if (!ids.length || !konu || !mesaj) { msg.className='msg err'; msg.textContent='Alıcı, konu ve mesaj gerekli.'; return; }
+    msg.className='msg'; msg.textContent='Gönderiliyor...';
+    if (await sendMail(ids, konu, mesaj)) { msg.className='msg ok'; msg.textContent='Gönderildi.'; $('#mSubj').value=''; $('#mBody').value=''; loadMailLog(); }
+    else { msg.className='msg err'; msg.textContent='Gönderilemedi.'; }
+  };
+  loadMailLog();
+}
+async function loadMailLog(){
+  const { data } = await sb.from('mail_loglari').select('*').order('created_at', {ascending:false}).limit(15);
+  $('#mailLog').innerHTML = data?.length
+    ? `<div class="table-wrap"><table><thead><tr><th>Tarih</th><th>Konu</th><th>Alıcı</th></tr></thead><tbody>${data.map(l => `<tr><td>${fmtDT(l.created_at)}</td><td>${esc(l.konu)}</td><td>${l.alici_sayisi}</td></tr>`).join('')}</tbody></table></div>`
+    : '<div class="empty">Henüz mail gönderilmedi.</div>';
+}
+
+boot();
+</script>
+</body>
+</html>
